@@ -45,6 +45,11 @@ test("getMessages returns a copy of localized messages", () => {
   assert.equal(getMessages("zh").format, "格式化");
 });
 
+test("both languages support the same keys and preserve special characters in titles", () => {
+  assert.deepEqual(Object.keys(getMessages("zh")).sort(), Object.keys(getMessages("en")).sort());
+  assert.equal(translate("zh", "discardConfirm", { name: "$&$1" }), "放弃「$&$1」未保存的修改？");
+});
+
 test("translate includes the tab rename action label in both languages", () => {
   assert.equal(translate("en", "renameDocument"), "Rename document");
   assert.equal(translate("en", "saveRename"), "Save name");

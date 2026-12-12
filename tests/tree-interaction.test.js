@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const app = readFileSync(new URL("../scripts/app.js", import.meta.url), "utf8");
+const app = readFileSync(new URL("../scripts/tree-view.js", import.meta.url), "utf8");
 const css = readFileSync(new URL("../styles/app.css", import.meta.url), "utf8");
 
 test("tree rows use a row-level collapse affordance before the line number", () => {

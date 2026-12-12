@@ -1,0 +1,135 @@
+.diff-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 94vw);
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 20px 76px rgb(0 0 0 / 24%);
+}
+
+.diff-dialog::backdrop {
+  background: rgb(6 19 31 / 48%);
+}
+
+.diff-header,
+.diff-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.diff-header {
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-soft);
+}
+
+.diff-selectors:not([hidden]),
+.diff-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.diff-selectors {
+  padding: 14px 18px 0;
+}
+
+.diff-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.diff-select {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--panel);
+  font: inherit;
+  font-size: 14px;
+}
+
+.diff-status {
+  padding: 12px 18px;
+}
+
+.diff-list {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.diff-row {
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+  content-visibility: auto;
+  contain-intrinsic-height: auto 112px;
+}
+
+.diff-heading {
+  margin-bottom: 10px;
+}
+
+.diff-kind {
+  flex: none;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--panel-soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.diff-kind.added {
+  color: var(--accent);
+}
+
+.diff-kind.removed {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.diff-path,
+.diff-value {
+  max-height: 12rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font: var(--code-size, 13px)/1.55 "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+.diff-value {
+  margin: 0;
+  padding: 10px;
+  border-radius: 6px;
+  color: var(--code-text);
+  background: var(--code-bg);
+}
+
+.diff-value.missing {
+  background: var(--panel-soft);
+  color: var(--muted);
+  font-style: italic;
+}
+
+@media (max-width: 620px) {
+  .diff-selectors:not([hidden]),
+  .diff-values {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}

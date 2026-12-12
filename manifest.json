@@ -2,13 +2,16 @@
   "manifest_version": 3,
   "name": "JSON Lens",
   "description": "Validate, format, fold, copy, and download JSON from text, clipboard, or local files.",
-  "version": "0.1.10",
+  "version": "0.1.15",
   "action": {
     "default_title": "Open JSON Lens"
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "permissions": ["clipboardRead"],
-  "host_permissions": ["https://api.github.com/*"]
+  "host_permissions": ["https://api.github.com/*"],
+  "optional_permissions": ["scripting"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
 }

@@ -1,0 +1,123 @@
+.tree-view {
+  overflow-anchor: none;
+  contain: size;
+  font-size: var(--code-size, 13px);
+  line-height: 1.35;
+  container-type: inline-size;
+}
+
+.tree-surface {
+  position: relative;
+  min-width: 296px;
+  overflow: clip;
+}
+
+.tree-window {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.tree-window .tree-row {
+  grid-template-columns: 24px max(52px, calc(var(--line-digits, 4) * 1ch + 14px)) fit-content(42%) 16px minmax(0, 1fr) 68px;
+  height: var(--tree-row-height);
+  min-height: var(--tree-row-height);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.tree-window .row-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 7px;
+}
+
+.tree-window .key {
+  padding-left: calc(8px + min(var(--indent), 20cqi));
+}
+
+.tree-window .key,
+.tree-window .value {
+  white-space: pre;
+  unicode-bidi: isolate;
+}
+
+.tree-window .has-timestamp {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.tree-window .row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 6px;
+  gap: 4px;
+}
+
+.tree-view[data-stale="true"] .row-actions {
+  visibility: hidden;
+}
+
+.tree-window .row-copy {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 25px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.tree-window .row-copy svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.tree-window .current-match {
+  background: rgba(244, 193, 87, 0.12);
+  box-shadow: inset 3px 0 #f4c157;
+}
+
+.tree-window mark {
+  color: #ffecbb;
+  background: #675018;
+  border-radius: 2px;
+}
+
+.tree-window .current-match mark {
+  color: #302407;
+  background: #ffd166;
+}
+
+@container (max-width: 420px) {
+  .tree-window .tree-row {
+    grid-template-columns: 20px max(32px, calc(var(--line-digits, 4) * 1ch + 8px)) fit-content(32%) 12px minmax(0, 1fr) 60px;
+  }
+
+  .tree-window .row-line {
+    padding-inline: 4px;
+  }
+
+  .tree-window .row-actions {
+    padding-right: 3px;
+    gap: 2px;
+  }
+
+  .tree-window .key {
+    padding-left: calc(4px + min(var(--indent), 10cqi));
+  }
+}
+
+@media (hover: none) {
+  .tree-window .row-copy {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

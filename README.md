@@ -1,7 +1,6 @@
 # JSON Lens Extension
 
 <p align="center">
-  <strong>Language</strong>:
   <a href="#english">English</a>
   |
   <a href="#中文">中文</a>
@@ -18,73 +17,54 @@
 
 ## Overview
 
-JSON Lens is a Chromium extension for validating, formatting, folding, copying, saving, and downloading JSON. It is designed as a local-first formatter: your JSON stays in the browser unless you explicitly copy, download, or load release metadata from GitHub.
+Inspect, format and compare JSON locally in Chrome or Edge. Windows and macOS use the same ZIP. A Safari package is not available yet.
 
-## Features
+### Install and update
 
-- Opens a full-page JSON workspace from the browser extension button.
-- Accepts manual paste, clipboard text, and local `.json` or `.txt` files.
-- Validates JSON and shows line, column, and nearby context for parse errors.
-- Renders formatted JSON as a foldable tree with line numbers.
-- Clicks an entire tree row to expand or collapse it, with `+` / `-` indicators before the row number.
-- Collapses or expands all levels from the result toolbar.
-- Auto-formats while editing with a short debounce.
-- Pauses auto-format for large sources and keeps manual formatting available.
-- Keeps the last valid formatted result visible when the current edit is invalid.
-- Supports multiple JSON documents with document tabs.
-- Creates a new document from the tab bar and renames tabs by double-clicking.
-- Hides or shows the source editor.
-- Optionally syncs source and result scrolling.
-- Keeps per-row copy controls hidden until hover/focus, and supports right-click copying on result rows.
-- Saves JSON documents to IndexedDB and restores them on the next open.
-- Clears all local JSON cache after an irreversible confirmation.
-- Copies the full formatted document or a specific node/value.
-- Downloads the formatted result as a `.json` file.
-- Checks GitHub Releases on open and prompts when a newer version is available.
-- Supports English and Simplified Chinese UI text.
+1. Download the extension ZIP from [GitHub Releases](https://github.com/ZhangNoName/json-lens-extension/releases/latest) and extract it to a permanent folder.
+2. Open `chrome://extensions` or `edge://extensions`, enable **Developer mode** and click **Load unpacked**.
+3. Select the folder containing `manifest.json`. Click the JSON Lens toolbar icon to open the workspace.
 
-## Install Locally
+On launch, JSON Lens checks GitHub's public API for release metadata and offers to open the download page when an update is available. To update, extract the new ZIP into the same folder and click **Reload** on the extensions page.
 
-1. Download the latest zip from [GitHub Releases](https://github.com/ZhangNoName/json-lens-extension/releases/latest).
-2. Extract the zip to a stable local folder.
-3. Open Chrome or Edge.
-4. Go to `chrome://extensions` or `edge://extensions`.
-5. Enable developer mode.
-6. Choose `Load unpacked`.
-7. Select the extracted folder that contains `manifest.json`.
-8. Click the JSON Lens extension button to open the formatter page.
+### Working with JSON
 
-## Development
+Paste text or click **Read Clipboard**. For local `.json` and `.txt` files, use **Open File** or drag them into the workspace. Use separate tabs for different documents. Double-click a tab to rename it.
 
-Run the tests:
+| Action | Windows | macOS |
+| --- | --- | --- |
+| Format | `Ctrl+Enter` | `Cmd+Enter` |
+| Search keys and values | `Ctrl+F` | `Cmd+F` |
+| Save locally | `Ctrl+S` | `Cmd+S` |
 
-```bash
-npm test
-```
+- **Search** highlights matches, including those inside folded branches. In the search box, press `Enter` for the next match or `Shift+Enter` for the previous one.
+- Click a tree row to **fold or expand** it. Hover over a 10- or 13-digit Unix timestamp to preview the date.
+- Hover over a row to **copy its value or JSONPath**, such as `$.items[0]["unit.price"]`. Right-click a row to copy its value. Use **Copy All** or **Download** for the formatted document.
+- **Minify**, **Escape** and **Unescape** replace the source text. Click **Copy source** to copy the result as shown. **Undo** restores the previous version until the next edit.
+- Open two documents and click **Compare** to see added, removed and changed values by path. The combined limit is 5 MB. The first 200 differences are shown. Object key order is ignored, array order matters, and numeric literals such as `1` and `1.0` count as different.
+- In **Settings**, choose English or Simplified Chinese, a light, dark or system theme, a code font size, and two or four spaces of indentation. The tab bar lets you hide the source pane or sync scrolling between panes.
 
-The project intentionally uses plain Manifest V3 files and browser ES modules, so there is no build step.
+### Validation and large files
 
-## Updates
+Formatting preserves number literals, string escapes and key order. Duplicate keys and nesting beyond 512 levels produce an error with a line, column and excerpt. An earlier valid tree may remain visible during edits or after an error. Copy and download are disabled until the result matches the current source.
 
-When JSON Lens opens, it checks the latest GitHub Release. If the release version is newer than the installed extension version, it asks whether to open the release download page. Locally loaded unpacked extensions cannot overwrite themselves automatically, so update by downloading the new zip, extracting it, and reloading the unpacked extension folder in `chrome://extensions` or `edge://extensions`.
+A Web Worker parses JSON and builds the tree. Virtual scrolling renders only rows in and near the viewport. Auto-format runs after a short typing pause. For UTF-8 input over 1 MiB, auto-format pauses. Click **Format** to load the tree with all branches folded.
 
-## Performance Notes
+### Local storage and website access
 
-JSON Lens auto-formats after a 300 ms editing debounce for normal-size JSON. When the source is larger than 1 MB, auto-format pauses to avoid repeated parsing and tree rebuilding while typing. The Format button still works on large JSON, and large formatted trees start collapsed by default so the first render stays lighter.
+**Save** writes a copy to the browser's IndexedDB. Saved tabs reopen on launch and are parsed as you select them. Closing a tab with unsaved changes prompts for confirmation. **Settings → Delete saved copy** removes just the current document's saved copy and keeps the tab open. **Clear Cache** permanently deletes all saved documents and discards open tabs after confirmation.
 
-For very large source text, the source line-number gutter is capped instead of rendering thousands of DOM text lines. Invalid edits still keep the previous valid tree on screen, so the result area does not disappear while editing.
+**Settings → Detect JSON pages** is off by default. Enabling it requires extra permission to access HTTP and HTTPS websites. Open or reload a JSON page served as `application/json` or a `+json` type. Only clicking **Open in JSON Lens** imports its content into the local workspace. The update check sends no document content to GitHub.
 
-The next performance step for tens-of-MB files is moving parse/tree work into a Web Worker and adding progressive tree rendering.
+### Development
 
-## Privacy
+Run `npm test`. The extension uses Manifest V3 and browser ES modules with no build step.
 
-JSON content is processed locally in the extension page. Saved documents are stored in the browser's IndexedDB. The extension only contacts GitHub's public API to check release metadata for updates.
-
-## Release Pipeline
+### Release pipeline
 
 Pushes to `main` run `.github/workflows/release.yml`. The workflow runs tests, packages the unpacked extension files into `json-lens-extension-<version>.zip`, generates release notes in English and Chinese from git commits, and creates a GitHub Release with the zip attached.
 
-## License
+### License
 
 This project is released under the [MIT License](./LICENSE).
 
@@ -95,73 +75,53 @@ This project is released under the [MIT License](./LICENSE).
 
 ## 概览
 
-JSON Lens 是一个 Chromium 浏览器扩展，用来校验、格式化、折叠、复制、保存和下载 JSON。它采用本地优先的方式处理数据：除非你主动复制、下载，或读取 GitHub Release 元数据检查更新，否则 JSON 内容不会离开浏览器。
+在 Chrome 或 Edge 中本地查看、格式化和对比 JSON。Windows 和 macOS 使用同一个 ZIP 安装包，暂未提供 Safari 安装包。
 
-## 功能
+### 安装和更新
 
-- 点击扩展按钮后打开完整的 JSON 工作台页面。
-- 支持手动粘贴、读取剪贴板、选择本地 `.json` 或 `.txt` 文件。
-- JSON 无效时显示错误、行列位置和附近内容。
-- 格式化后以带行号的可折叠树形结构展示。
-- 点击整行即可展开或收起节点，并在行号前显示 `+` / `-` 状态。
-- 支持从结果工具栏全部折叠或全部展开。
-- 编辑时通过短延迟自动格式化。
-- 大文件会暂停自动格式化，但仍然可以手动点击格式化。
-- 当前编辑内容无效时，右侧保留上一次正确格式化结果。
-- 支持多个 JSON 文档，通过 tab 切换。
-- 支持从 tab 栏新建文档，双击 tab 名称即可重命名。
-- 支持隐藏或显示左侧源代码编辑区。
-- 支持开启左右两侧同步滚动。
-- 右侧逐行复制按钮默认隐藏，悬浮/聚焦时显示，也支持右键复制结果行。
-- 支持把 JSON 文档保存到 IndexedDB，下次打开自动读取。
-- 支持确认后清空所有本地 JSON 缓存，操作不可恢复。
-- 支持复制全部 JSON 或复制某个节点/值。
-- 支持下载格式化后的 `.json` 文件。
-- 每次打开时检查 GitHub Release，有新版本时提示是否打开下载页。
-- 支持英文和简体中文界面切换。
+1. 从 [GitHub Releases](https://github.com/ZhangNoName/json-lens-extension/releases/latest) 下载扩展 ZIP 包，解压到一个固定文件夹。
+2. 打开 `chrome://extensions` 或 `edge://extensions`，开启「开发者模式」，点击「加载已解压的扩展程序」。
+3. 选择包含 `manifest.json` 的文件夹。点击浏览器工具栏里的 JSON Lens 图标即可打开工作台。
 
-## 本地安装
+打开插件时会通过 GitHub 公开 API 检查版本信息。有更新时，插件会询问是否打开下载页。将新 ZIP 包解压到原文件夹，再到扩展管理页点击「重新加载」即可更新。
 
-1. 从 [GitHub Releases](https://github.com/ZhangNoName/json-lens-extension/releases/latest) 下载最新 zip 发布包。
-2. 将 zip 解压到一个固定的本地文件夹。
-3. 打开 Chrome 或 Edge。
-4. 进入 `chrome://extensions` 或 `edge://extensions`。
-5. 开启开发者模式。
-6. 点击“加载已解压的扩展程序”。
-7. 选择解压后包含 `manifest.json` 的文件夹。
-8. 点击 JSON Lens 扩展按钮打开工具页。
+### 使用方法
 
-## 开发
+可以直接粘贴文本或点击「读取剪贴板」。本地的 `.json` 和 `.txt` 文件可以通过「打开文件」选择，也可以直接拖入工作台。用多个标签处理不同文档时，双击标签名即可重命名。
 
-运行测试：
+| 操作 | Windows | macOS |
+| --- | --- | --- |
+| 格式化 | `Ctrl+Enter` | `Cmd+Enter` |
+| 搜索键名和值 | `Ctrl+F` | `Cmd+F` |
+| 保存到本地 | `Ctrl+S` | `Cmd+S` |
 
-```bash
-npm test
-```
+- **浏览和搜索**　点击树节点所在行可展开或折叠。搜索会高亮匹配项，也能找到折叠分支里的内容。在搜索框按 `Enter` 跳到下一项，按 `Shift+Enter` 返回上一项。将鼠标悬停在 10 位或 13 位 Unix 时间戳上可预览日期。
+- **复制和下载**　悬停在节点行上可复制节点值或 JSONPath，例如 `$.items[0]["unit.price"]`。右键点击该行也能复制节点值。用「复制全部」或「下载」导出整份格式化结果。
+- **转换源内容**　「压缩」「转义」「反转义」会直接替换源内容，可点击「复制源内容」拿到转换后的文本。下次编辑前，点击「撤销转换」可退回上一步。
+- **对比文档**　打开两个文档，点击「对比」即可按路径查看新增、删除和修改。两份文档合计上限为 5 MB，最多显示前 200 处差异。对比时忽略对象键的顺序，区分数组顺序。数字按字面量比较，`1` 和 `1.0` 视为不同。
+- **个性化设置**　可切换中英文、浅色或深色主题，也可跟随系统。支持调整代码字号，选择 2 或 4 个空格缩进，隐藏源内容区或同步左右滚动。
 
-项目使用原生 Manifest V3 文件和浏览器 ES modules，不需要构建步骤。
+### 校验和大文件
 
-## 更新
+格式化会保留数字原文、字符串转义和键的顺序。遇到重复键或嵌套超过 512 层时，插件会提示错误所在的行、列和附近内容。编辑期间或校验失败时，右侧可能保留上一次有效结果。当前源内容成功格式化后，才能复制或下载结果。
 
-JSON Lens 打开时会检查最新的 GitHub Release。如果发布版本高于当前安装版本，会询问是否打开发布下载页。本地“加载已解压”的扩展无法自动覆盖自身文件，所以更新方式是下载新的 zip、解压后，在 `chrome://extensions` 或 `edge://extensions` 中重新加载对应扩展文件夹。
+插件在 Web Worker 中解析 JSON 和构建树，通过虚拟滚动仅渲染屏幕内及附近的行。停止输入片刻后会自动格式化。源内容按 UTF-8 编码超过 1 MiB 时会暂停自动格式化，请手动点击「格式化」。大文件的树默认折叠。
 
-## 性能说明
+### 本地保存和网站权限
 
-普通大小的 JSON 会在编辑停止约 300 ms 后自动格式化。当源内容超过 1 MB 时，自动格式化会暂停，避免在输入过程中反复解析和重建树。此时仍然可以点击“格式化”按钮手动处理，大 JSON 格式化完成后会默认折叠全部层级，让首次渲染更轻。
+「保存」会将文档副本写入浏览器的 IndexedDB。再次打开时会恢复已保存的标签，选中时才解析相应文档。关闭有未保存修改的标签时会提示确认。在「设置」里可单独删除当前文档的本地副本，保留已打开的标签。「清空缓存」经确认后会永久删除全部已保存文档，关闭所有标签并放弃未保存的修改。
 
-对于特别大的源文本，左侧行号不会继续渲染成千上万行，而是使用上限显示。当前编辑内容无效时，右侧仍然保留上一次正确结果，避免编辑过程中结果区频繁清空。
+「设置」里的「识别 JSON 网页」默认关闭。启用时需额外授权访问 HTTP 和 HTTPS 网站。打开或刷新内容类型为 `application/json` 或以 `+json` 结尾的网页，点击「在 JSON Lens 中打开」后才会将内容导入本地工作台。检查更新时不会向 GitHub 发送文档内容。
 
-如果后续要处理几十 MB 级别文件，下一步会把解析和树构建移到 Web Worker，并加入渐进式树渲染。
+### 开发
 
-## 隐私
+运行 `npm test` 执行测试。项目采用 Manifest V3 和浏览器 ES 模块，无需构建。
 
-JSON 内容会在扩展页面本地处理。保存的文档存放在浏览器 IndexedDB 中。扩展只会访问 GitHub 的公开 API 来检查版本更新。
-
-## 发布流水线
+### 发布流水线
 
 每次推送到 `main` 都会运行 `.github/workflows/release.yml`。流水线会运行测试、把扩展文件打包成 `json-lens-extension-<version>.zip`、根据 git 提交生成中英双语发布说明，并创建带 zip 附件的 GitHub Release。
 
-## 许可证
+### 许可证
 
 本项目使用 [MIT License](./LICENSE) 发布。
 
